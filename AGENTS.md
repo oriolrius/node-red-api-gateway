@@ -1,3 +1,119 @@
+## Git Conventions
+
+This project uses [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages.
+
+### Commit Message Format
+
+```
+<type>(<scope>): <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+### Types
+
+- `feat` - New feature or functionality
+- `fix` - Bug fix
+- `docs` - Documentation only changes
+- `style` - Code style changes (formatting, semicolons, etc.)
+- `refactor` - Code change that neither fixes a bug nor adds a feature
+- `perf` - Performance improvement
+- `test` - Adding or updating tests
+- `build` - Changes to build system or dependencies
+- `ci` - CI/CD configuration changes
+- `chore` - Other changes that don't modify src or test files
+
+### Scope (optional)
+
+The scope provides additional context. For this project, common scopes include:
+
+- `node` - Node-RED node changes
+- `skill` - Claude skill changes
+- `test` - Test infrastructure
+- `deps` - Dependency updates
+
+### Examples
+
+```
+feat(node): add retry logic to API gateway node
+
+fix(skill): correct mock RED framework context handling
+
+docs: update README with installation instructions
+
+test(node): add integration tests for error handling
+
+chore(deps): update node-red-node-test-helper to v0.3.0
+```
+
+### Breaking Changes
+
+For breaking changes, add `!` after the type/scope or include `BREAKING CHANGE:` in the footer:
+
+```
+feat(node)!: change default timeout from 30s to 10s
+
+BREAKING CHANGE: Default timeout reduced, update your flows if needed.
+```
+
+<!-- MANDATORY SUBAGENT RULES START -->
+
+<CRITICAL_INSTRUCTION>
+
+## MANDATORY: Subagent Usage for Git and Backlog Operations
+
+This project has custom subagents that MUST be used for specific operations. **DO NOT use Bash or MCP tools directly for these operations.**
+
+### Git Operations → ALWAYS use `git-backlog-sync` subagent
+
+**NEVER run git commands directly with Bash for:**
+- `git commit` - Use subagent to ensure task linking and conventional commits
+- `git branch` / `git checkout -b` - Use subagent to link branches to tasks
+- `gh pr create` - Use subagent to include task context in PR
+
+**How to use:**
+```
+Task tool with subagent_type="git-backlog-sync"
+Prompt: "Commit the staged changes for task-XXX with message about implementing Y"
+```
+
+**Why:** The subagent enforces conventional commits, links commits to backlog tasks, and updates task status automatically.
+
+### Backlog Operations → ALWAYS use `backlog-manager` subagent
+
+**NEVER call mcp__backlog__* tools directly for:**
+- Updating task status (To Do → In Progress → Done)
+- Checking off acceptance criteria
+- Adding implementation notes
+- Creating new tasks related to current work
+
+**How to use:**
+```
+Task tool with subagent_type="backlog-manager"
+Prompt: "Update task-XXX status to In Progress and note that work has started"
+```
+
+**Why:** The subagent follows proper workflow patterns, checks task state before editing, and maintains consistent note formatting.
+
+### When Direct Tool Use IS Allowed
+
+- **Reading/searching tasks**: `mcp__backlog__task_list`, `mcp__backlog__task_search`, `mcp__backlog__task_view` - OK for quick lookups
+- **Git status/diff**: `git status`, `git diff` via Bash - OK for inspection only
+- **Non-task git operations**: Simple `git add`, `git stash` - OK when not related to task workflow
+
+### Enforcement Checklist
+
+Before ANY git commit, branch, or PR operation, ask yourself:
+- [ ] Am I using the `git-backlog-sync` subagent? If no, STOP and use it.
+
+Before ANY task status change or update, ask yourself:
+- [ ] Am I using the `backlog-manager` subagent? If no, STOP and use it.
+
+</CRITICAL_INSTRUCTION>
+
+<!-- MANDATORY SUBAGENT RULES END -->
 
 <!-- BACKLOG.MD MCP GUIDELINES START -->
 
@@ -27,62 +143,3 @@ You MUST read the overview resource to understand the complete workflow. The inf
 </CRITICAL_INSTRUCTION>
 
 <!-- BACKLOG.MD MCP GUIDELINES END -->
-
-## Custom Subagents
-
-This project includes custom subagents in `.claude/agents/`:
-
-### backlog-manager
-
-**Purpose:** Task and project management using Backlog.md MCP.
-
-**When to use:**
-- When starting a task (update status to "In Progress")
-- During task execution (check acceptance criteria, add notes)
-- When completing a task (mark done, final notes)
-
-**Usage:**
-```
-Use the Task tool with subagent_type="backlog-manager" to update task status
-```
-
-**Example:**
-```
-Task tool: Update task-001 status to "In Progress" and add a note that work has started
-```
-
-**Important:** This subagent should be used proactively throughout task execution, not just at the end.
-
-### git-backlog-sync
-
-**Purpose:** Git operations synchronized with Backlog.md task tracking.
-
-**When to use:**
-- Creating feature branches for tasks
-- Committing code with task references
-- Creating pull requests linked to tasks
-- Updating tasks after merges
-
-**Usage:**
-```
-Use the Task tool with subagent_type="git-backlog-sync" for Git+Backlog operations
-```
-
-**Examples:**
-```
-# Start work on a task
-Task tool: Create branch for task-003 and update its status to In Progress
-
-# Commit with task reference
-Task tool: Commit staged changes for task-003 with message about implementing X
-
-# Create PR
-Task tool: Create a pull request for task-003 and link it in the backlog
-```
-
-**Features:**
-- Automatic task ID linking in commit messages
-- Branch naming convention enforcement
-- PR creation with task context
-- Task status updates on Git events
-- Git safety rules (no force push, etc.)

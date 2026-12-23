@@ -216,7 +216,7 @@ What to actually do:
   same release commit.
 - `npm pack`.
 - Copy tarball into `iot02:/opt/stacks/node-red/data/`, bump the
-  reference in `data/package.json`, soft-reload Node-RED (CLAUDE.md
+  reference in `data/package.json`, soft-reload Node-RED (AGENTS.md
   has the one-shot reload pipeline).
 - Run the v1 QA notebook against the live gateway (the legacy
   `/api/rest` Hasura-style surface is being removed — see

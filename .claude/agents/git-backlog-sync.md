@@ -21,7 +21,7 @@ You are a Git and project management specialist responsible for keeping Git oper
    - Add PR URLs to task implementation notes
 
 3. **Commit Message Standards** - Enforce consistent commit messages:
-   - **MANDATORY**: Use Conventional Commits format (see CLAUDE.md for full spec)
+   - **MANDATORY**: Use Conventional Commits format (see AGENTS.md for full spec)
    - Reference task IDs in scope or body when applicable
    - Include meaningful descriptions
 
